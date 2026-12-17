@@ -23,7 +23,14 @@ export async function updateSession(request: NextRequest) {
   // Modo local: no hay servidor de autenticacion al que preguntarle. Sin esta salida,
   // `createServerClient` recibe undefined y TODA peticion muere antes de renderizar;
   // eso es lo que hacia que el CRM no abriera sin un proyecto de Supabase.
-  if (modoLocal()) return NextResponse.next({ request });
+  if (
+    modoLocal() ||
+    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_URL.includes("REEMPLAZA_")
+  ) {
+    return NextResponse.next({ request });
+  }
 
   let supabaseResponse = NextResponse.next({ request });
 

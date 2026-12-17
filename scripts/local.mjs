@@ -61,6 +61,31 @@ if (existsSync(join(raiz, ".env.local"))) {
   }
 }
 
+const esReal = (v) => Boolean(v && !v.includes("REEMPLAZA_"));
+const tieneEntornoExterno =
+  esReal(process.env.DATABASE_URL) &&
+  esReal(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
+  esReal(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+
+if (tieneEntornoExterno) {
+  paso("variables de Supabase/Postgres detectadas: iniciando next dev directo");
+  const servidor = spawn(
+    process.platform === "win32" ? "npx.cmd" : "npx",
+    ["next", "dev", "-p", String(puerto), "-H", "0.0.0.0"],
+    {
+      cwd: raiz,
+      stdio: "inherit",
+      env: process.env,
+      shell: process.platform === "win32",
+    }
+  );
+  servidor.on("exit", (codigo) => process.exit(codigo ?? 0));
+  for (const senal of ["SIGINT", "SIGTERM"]) {
+    process.on(senal, () => servidor.kill(senal));
+  }
+  await new Promise(() => {});
+}
+
 // --- 1. el paquete del Postgres embebido -----------------------------------
 let PGlite, pgcrypto;
 try {
@@ -205,7 +230,7 @@ paso(`modulos activos: ${activos.length ? activos.join(", ") : "(ninguno)"}`);
 // --- 5. el servidor ---------------------------------------------------------
 const servidor = spawn(
   process.platform === "win32" ? "npx.cmd" : "npx",
-  ["next", "dev", "-p", String(puerto)],
+  ["next", "dev", "-p", String(puerto), "-H", "0.0.0.0"],
   {
     cwd: raiz,
     stdio: "inherit",
@@ -219,7 +244,7 @@ for (const senal of ["SIGINT", "SIGTERM"]) {
   process.on(senal, () => servidor.kill(senal));
 }
 
-const base = `http://localhost:${puerto}`;
+const base = `http://127.0.0.1:${puerto}`;
 
 async function esperarServidor() {
   const limite = Date.now() + 180_000;

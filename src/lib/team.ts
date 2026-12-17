@@ -60,6 +60,14 @@ export async function getCurrentMember(): Promise<TeamMember | null> {
     return row ? toMember(row) : null;
   }
 
+  if (
+    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_URL.includes("REEMPLAZA_")
+  ) {
+    return null;
+  }
+
   const supabase = await createClient();
   const {
     data: { user },

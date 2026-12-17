@@ -3,7 +3,8 @@
   "version": "2.1.1",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/local.mjs",
+    "dev:next": "next dev -p 3000 -H 0.0.0.0",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
